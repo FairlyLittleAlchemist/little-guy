@@ -44,6 +44,10 @@ The first four rows are player 2 of [Guitar-TECHS](https://zenodo.org/records/14
 - The chord box shows the lowest easy way to play the notes he hears, in standard tuning. He hears notes, not your hand, so you may be playing the same chord somewhere else on the neck.
 - Your sound stays on your computer. Nothing is saved or sent.
 
+## Teach him yourself
+
+The whole recipe is open: getting the recordings, building the chords, the lessons, the test and putting him back into the app. See [training](training/README.md).
+
 ## Build it yourself
 
 With Visual Studio 2022 or newer (C++ for x64), run `.\build.ps1`. The program ends up in `out\`.
@@ -53,6 +57,7 @@ With Visual Studio 2022 or newer (C++ for x64), run `.\build.ps1`. The program e
 | `engine` | Little guy himself: one C++ header without any libraries, and his 355 KB of numbers |
 | `app` | the window, the guitar input and the chord names |
 | `tools` | tests and the icon |
+| `training` | how he was taught: the code, the recipe and his PyTorch weights |
 
 ## Thanks
 

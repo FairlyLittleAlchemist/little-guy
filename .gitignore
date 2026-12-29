@@ -2,3 +2,7 @@ out/
 *.obj
 *.pcm
 *.wav
+__pycache__/
+training/data/
+training/runs/
+training/venv/

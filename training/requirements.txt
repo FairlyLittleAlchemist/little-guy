@@ -1,0 +1,5 @@
+torch>=2.1
+numpy>=1.26
+soundfile>=0.12
+soxr>=0.3
+jit-mpe @ git+https://github.com/Frieve-A/jit-mpe.git@08bbd5acbb223962895f847a86c2d47a36179896

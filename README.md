@@ -38,6 +38,29 @@ All three are about the same size.
 
 The first four rows are player 2 of [Guitar-TECHS](https://zenodo.org/records/14963133), the fading clips are from [IDMT-SMT-Guitar](https://zenodo.org/records/7544110).
 
+## Jitter
+
+How often notes blink. A drop-out is a note that goes away and is back within 0.1 seconds without being picked again. A flash is a note that shows for 0.06 seconds or less. Fewer is better.
+
+The same 134 recordings, 123 minutes of playing, counts per minute. All three models run with the app's settings and their own thresholds:
+
+| | Little guy | JIT-MPE as released | JIT-MPE's design, taught guitar by us |
+|---|---|---|---|
+| Drop-outs, as in the app | 3.8 | 6.0 | **3.5** |
+| Flashes, as in the app | **4.3** | 7.3 | **4.3** |
+| Drop-outs, hold off | 23.0 | 23.3 | **9.7** |
+| Flashes, hold off | 24.4 | 28.1 | **11.2** |
+
+*Hold* is a small rule in the app: a note stays until it is clearly gone or something new is played.
+
+- In the app he is calmer than the released JIT-MPE, and level with the same design taught guitar by us.
+- Without hold he blinks more than twice as much as that taught design. So a good part of his calm comes from the hold rule, not from him.
+- He blinks most in scales: 9.9 drop-outs a minute, against 2.6 for the released JIT-MPE.
+
+We also counted one live session, about 2 minutes of free playing, both models hearing the same guitar at the same time with hold on. Little guy had 43 drop-outs and 48 flashes, the taught JIT-MPE design 80 and 77. That is one short session, and the bigger test above does not show the same lead. Real quick re-picks can count as drop-outs there, because nobody wrote down the true notes.
+
+You can repeat the test with [`training/jitter.py`](training/jitter.py).
+
 ## Good to know
 
 - This is an early version. He misses notes, most often quiet ones and doubled notes in big chords.

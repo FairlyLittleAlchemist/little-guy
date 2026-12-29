@@ -92,6 +92,7 @@ What we measured, one run each:
 | `model.py` | Little guy |
 | `train.py` | the lessons |
 | `exam.py` | the test, with JIT-MPE's scoring rules |
+| `jitter.py` | counts how often notes blink |
 | `export.py` | puts him into the app |
 | `little-guy.pt`, `before-last-lessons.pt` | the released one, and him before his last lessons |
 

@@ -63,12 +63,12 @@ inline void search(const std::vector<int>& notes, const int (&open)[6], size_t i
     if (i == notes.size()) {
         int lo = 99, hi = 0, first = -1, last = -1;
         for (int k = 0; k < 6; ++k) { if (now[k] < 0) continue; if (first < 0) first = k; last = k; if (now[k]) { lo = std::min(lo, now[k]); hi = std::max(hi, now[k]); } }
-        if (hi && hi - lo > 3) return;
+        if (hi && hi - lo > (lo >= 12 ? 4 : 3)) return; // the frets are narrower up there
         const int c = hi * 10 + (last - first + 1 - static_cast<int>(notes.size())) * 7;
         if (c < cost) { cost = c; std::copy(now, now + 6, best.fret); best.found = true; }
         return;
     }
-    for (int k = from; k < 6; ++k) { const int f = notes[i] - open[k]; if (f < 0 || f > 15) continue; now[k] = f; search(notes, open, i + 1, k + 1, now, best, cost); now[k] = -1; }
+    for (int k = from; k < 6; ++k) { const int f = notes[i] - open[k]; if (f < 0 || f > 24) continue; now[k] = f; search(notes, open, i + 1, k + 1, now, best, cost); now[k] = -1; }
 }
 constexpr int kStandard[6] = {40, 45, 50, 55, 59, 64};
 inline Shape shape(const std::vector<int>& notes, const int (&open)[6] = kStandard) { Shape s; int now[6], cost = 1 << 20; std::fill(now, now + 6, -1); std::fill(s.fret, s.fret + 6, -1); if (!notes.empty() && notes.size() <= 6) search(notes, open, 0, 0, now, s, cost); return s; }

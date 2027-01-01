@@ -47,7 +47,7 @@ inline Name name(const std::vector<int>& notes) {
     if (notes.empty()) return {};
     int all = 0; for (int n : notes) all |= 1 << n % 12;
     const int bass = notes.front() % 12;
-    if (!(all & (all - 1))) return {notes.size() == 1 ? note(notes[0]) : std::wstring(letter(bass)), notes.size() == 1 ? L"one note" : L"the same note, in octaves"};
+    if (!(all & (all - 1))) return {notes.size() == 1 ? note(notes[0]) : std::wstring(letter(bass)), notes.size() == 1 ? L"single note" : L"octaves"};
     Reading top; int root = 0;
     for (int i = 0; i < 12; ++i) {
         const int at = (bass + i) % 12; if (!(all >> at & 1)) continue;

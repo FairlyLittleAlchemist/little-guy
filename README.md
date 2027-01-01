@@ -1,87 +1,51 @@
 # Little guy
 
-Play a chord on your guitar and Little guy tells you which one it is, live.
+A small Windows app that listens to your guitar and shows the chord you're playing.
 
-<img src="app/screenshot.png" width="300" alt="The window: the chord name Am, a chord box and the notes">
+<img src="app/screenshot.png" width="300" alt="Little guy showing an Am chord">
 
-He is a tiny neural network, about 87,000 numbers, so he runs on a normal processor. No graphics card, no internet, nothing to install.
+It uses a small neural network (about 110,000 parameters, 450 KB) and runs on the CPU. Everything happens on your PC and it works offline.
 
-## Get him
+There's also a [Rocksmith 2014 version](https://github.com/FairlyLittleAlchemist/little-guy-rocksmith).
 
-1. Download **LittleGuy.exe** from the [latest release](../../releases/latest) and open it.
-2. Click the name at the bottom to pick your guitar input.
-3. Play.
+## Install
 
-To remove him, delete the file.
+1. Download `LittleGuy.exe` from [Releases](../../releases/latest) and run it. There is no installer.
+2. Click the device name at the bottom and pick your guitar input.
 
-You need 64-bit Windows 10 or 11 and a guitar plugged into an audio interface. Windows may say it does not know this program, because it is not signed: choose *More info*, then *Run anyway*.
+You need 64-bit Windows 10 or 11 and a guitar going into an audio interface. The exe isn't signed, so Windows may show a warning. Click *More info*, then *Run anyway*.
 
-## Scores
+## Known issues
 
-How well he hears notes, from 0 to 100 (F1: missed notes and made-up notes both cost points). He has 50 ms to answer. The test is 134 recordings that he never learned from, scored with JIT-MPE's own rules.
+- It misses quiet notes, and sometimes notes that are doubled in big chords.
+- It only knows which notes are sounding, not where you play them. The diagram shows one easy way to play those notes in standard tuning, so it can differ from your hand position.
 
-| | Recordings | Little guy | JIT-MPE as released | JIT-MPE's design, taught guitar by us |
+## Accuracy
+
+Frame F1 at 50 ms, using the scoring rules from the JIT-MPE paper. None of these recordings were used for training.
+
+| | Recordings | Little guy 0.2 | JIT-MPE (released) | JIT-MPE (retrained on guitar) |
 |---|---|---|---|---|
-| Chords | 28 | **95.8** | 93.4 | 95.2 |
-| Scales | 12 | 94.2 | 93.8 | **94.6** |
-| Single notes | 1 | **96.0** | 93.2 | 94.0 |
-| Techniques (bends, palm mutes, harmonics) | 5 | **83.1** | 72.2 | 79.3 |
-| Short clips that fade out | 88 | 91.1 | **95.7** | 93.5 |
-| **All five, each counting the same** | 134 | **92.0** | 89.7 | 91.3 |
+| Chords | 28 | 96.0 | 93.4 | 95.5 |
+| Scales | 12 | 94.7 | 93.8 | 94.1 |
+| Single notes | 1 | 95.5 | 93.2 | 94.2 |
+| Techniques | 5 | 84.3 | 72.2 | 83.1 |
+| Chords fading out, IDMT | 88 | 93.6 | 95.7 | 94.3 |
+| Average of the five | 134 | 92.8 | 89.7 | 92.2 |
 
-All three are about the same size.
+The released JIT-MPE wasn't made for guitar only, so that comparison isn't entirely fair to it. The gap to the retrained one is small, and each model was only trained once, so don't read too much into it. Little guy is also a bit bigger than JIT-MPE (about 111,000 parameters against 85,000).
 
-- Against the released JIT-MPE he is ahead by 2.4 points (95% range 1.3 to 3.5). That one is not made for guitar alone, so guitar lessons help him here.
-- Against the same design with guitar lessons he is ahead by 0.7 points (range -0.4 to 1.9). That is too close to call, and his last lessons were not the same as its lessons.
-- He is clearly worse at notes that fade away.
-- This is one training run of each of our two models, and the scores are for the model alone, without the smoothing in the app.
+The first four rows are player 2 from [Guitar-TECHS](https://zenodo.org/records/14963133). The last one is from [IDMT-SMT-Guitar](https://zenodo.org/records/7544110), which was only used for testing.
 
-The first four rows are player 2 of [Guitar-TECHS](https://zenodo.org/records/14963133), the fading clips are from [IDMT-SMT-Guitar](https://zenodo.org/records/7544110).
+## Building
 
-## Jitter
+Install Visual Studio 2022 or newer with C++ and run `.\build.ps1`. The exe ends up in `out`.
 
-How often notes blink. A drop-out is a note that goes away and is back within 0.1 seconds without being picked again. A flash is a note that shows for 0.06 seconds or less. Fewer is better.
+- `engine`: the model and the C++ code that runs it
+- `app`: the window, audio input and chord names
+- `tools`: tests
+- `training`: training code for version 0.1. Version 0.2 uses a different network and its training code isn't up yet.
 
-The same 134 recordings, 123 minutes of playing, counts per minute. All three models run with the app's settings and their own thresholds:
+## Credits
 
-| | Little guy | JIT-MPE as released | JIT-MPE's design, taught guitar by us |
-|---|---|---|---|
-| Drop-outs, as in the app | 3.8 | 6.0 | **3.5** |
-| Flashes, as in the app | **4.3** | 7.3 | **4.3** |
-| Drop-outs, hold off | 23.0 | 23.3 | **9.7** |
-| Flashes, hold off | 24.4 | 28.1 | **11.2** |
-
-*Hold* is a small rule in the app: a note stays until it is clearly gone or something new is played.
-
-- In the app he is calmer than the released JIT-MPE, and level with the same design taught guitar by us.
-- Without hold he blinks more than twice as much as that taught design. So a good part of his calm comes from the hold rule, not from him.
-- He blinks most in scales: 9.9 drop-outs a minute, against 2.6 for the released JIT-MPE.
-
-We also counted one live session, about 2 minutes of free playing, both models hearing the same guitar at the same time with hold on. Little guy had 43 drop-outs and 48 flashes, the taught JIT-MPE design 80 and 77. That is one short session, and the bigger test above does not show the same lead. Real quick re-picks can count as drop-outs there, because nobody wrote down the true notes.
-
-You can repeat the test with [`training/jitter.py`](training/jitter.py).
-
-## Good to know
-
-- This is an early version. He misses notes, most often quiet ones and doubled notes in big chords.
-- The chord box shows the lowest easy way to play the notes he hears, in standard tuning. He hears notes, not your hand, so you may be playing the same chord somewhere else on the neck.
-- Your sound stays on your computer. Nothing is saved or sent.
-
-## Teach him yourself
-
-The whole recipe is open: getting the recordings, building the chords, the lessons, the test and putting him back into the app. See [training](training/README.md).
-
-## Build it yourself
-
-With Visual Studio 2022 or newer (C++ for x64), run `.\build.ps1`. The program ends up in `out\`.
-
-| Folder | What |
-|---|---|
-| `engine` | Little guy himself: one C++ header without any libraries, and his 355 KB of numbers |
-| `app` | the window, the guitar input and the chord names |
-| `tools` | tests and the icon |
-| `training` | how he was taught: the code, the recipe and his PyTorch weights |
-
-## Thanks
-
-JIT-MPE, GuitarSet and Guitar-TECHS made this possible: see [THIRD_PARTY.md](THIRD_PARTY.md). Little guy's own code is under the [MIT licence](LICENSE).
+Built on JIT-MPE, and trained on GuitarSet and Guitar-TECHS. Details are in [THIRD_PARTY.md](THIRD_PARTY.md). MIT license.

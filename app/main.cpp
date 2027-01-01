@@ -20,7 +20,7 @@ using Microsoft::WRL::ComPtr;
 namespace {
 constexpr float kW = 340, kH = 500;
 struct Color { static D2D1_COLOR_F of(unsigned rgb, float a = 1) { return D2D1::ColorF(rgb, a); } };
-constexpr unsigned kBack = 0x111111, kInk = 0xF2F2F2, kSoft = 0x8A8A8A, kLine = 0x5A5A5A, kDot = 0x34D969, kBad = 0xFF7A66;
+constexpr unsigned kBack = 0x202020, kInk = 0xEDEDED, kSoft = 0x9A9A9A, kLine = 0x6A6A6A, kDot = 0xEDEDED, kMeter = 0x7FA87F, kBad = 0xE07B6A;
 
 class Window {
 public:
@@ -29,7 +29,7 @@ public:
         WNDCLASSEXW c{sizeof c}; c.style = CS_HREDRAW | CS_VREDRAW; c.lpfnWndProc = message; c.hInstance = app; c.hCursor = LoadCursorW(nullptr, IDC_ARROW); c.hIcon = c.hIconSm = LoadIconW(app, MAKEINTRESOURCEW(1)); c.lpszClassName = L"LittleGuy"; RegisterClassExW(&c);
         const UINT dpi = GetDpiForSystem(); RECT r{0, 0, MulDiv(int(kW), dpi, 96), MulDiv(int(kH), dpi, 96)}; const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX; AdjustWindowRectExForDpi(&r, style, FALSE, 0, dpi);
         window_ = CreateWindowExW(0, c.lpszClassName, L"Little guy", style, CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, nullptr, nullptr, app, this); if (!window_) return false;
-        const BOOL dark = TRUE; DwmSetWindowAttribute(window_, 20, &dark, sizeof dark); const COLORREF bar = RGB(0x11, 0x11, 0x11); DwmSetWindowAttribute(window_, 35, &bar, sizeof bar);
+        const BOOL dark = TRUE; DwmSetWindowAttribute(window_, 20, &dark, sizeof dark); const COLORREF bar = RGB(0x20, 0x20, 0x20); DwmSetWindowAttribute(window_, 35, &bar, sizeof bar);
         ShowWindow(window_, shown ? SW_SHOW : SW_HIDE); SetTimer(window_, 1, 33, nullptr); return true;
     }
     void listen() { capture_ = std::make_unique<Capture>([this](const float* x, size_t n) { ears_.hear(x, n); }, [this] { ears_.forget(); }); }
@@ -63,7 +63,7 @@ private:
         return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
     }
     void devices() {
-        const auto list = Capture::list(); HMENU m = CreatePopupMenu(); AppendMenuW(m, MF_STRING, 1, L"Windows' default input");
+        const auto list = Capture::list(); HMENU m = CreatePopupMenu(); AppendMenuW(m, MF_STRING, 1, L"Default input");
         for (size_t i = 0; i < list.size(); ++i) AppendMenuW(m, MF_STRING, i + 2, list[i].name.c_str());
         POINT p; GetCursorPos(&p); const int k = TrackPopupMenu(m, TPM_RETURNCMD | TPM_BOTTOMALIGN, p.x, p.y, 0, window_, nullptr); DestroyMenu(m);
         if (k && capture_) { capture_->choose(k == 1 ? L"" : list[k - 2].id); ears_.forget(); shown_.clear(); last_.clear(); ringing_ = false; }
@@ -96,12 +96,12 @@ private:
     void diagram(float x, float y, float w, float h, float a) { // the chord box: low E on the left, the nut on top
         const float dx = w / 5, dy = h / 5; int lo = 99, hi = 0; for (int f : shape_.fret) if (f > 0) { lo = std::min(lo, f); hi = std::max(hi, f); }
         const int first = hi <= 5 ? 1 : lo;
-        for (int i = 0; i < 6; ++i) { line(x + i * dx, y, x + i * dx, y + h, 1.5f, kLine, a); line(x, y + i * dy, x + w, y + i * dy, 1.5f, kLine, a); }
-        if (first == 1) line(x - 1, y, x + w + 1, y, 5, kInk, a); else text(std::to_wstring(first), D2D1::RectF(x - 44, y, x - 16, y + dy), 16, kSoft, false, true, a);
+        for (int i = 0; i < 6; ++i) { line(x + i * dx, y, x + i * dx, y + h, 1, kLine, a); line(x, y + i * dy, x + w, y + i * dy, 1, kLine, a); }
+        if (first == 1) line(x - 1, y, x + w + 1, y, 4, kInk, a); else text(std::to_wstring(first), D2D1::RectF(x - 44, y, x - 16, y + dy), 16, kSoft, false, true, a);
         if (!shape_.found) return;
         for (int k = 0; k < 6; ++k) {
             const float at = x + k * dx; const int f = shape_.fret[k];
-            if (f > 0) dot(at, y + (f - first + 0.5f) * dy, 11, 11, kDot, a); else text(f ? L"\u00D7" : L"\u25CB", D2D1::RectF(at - 14, y - 30, at + 14, y - 6), 16, f ? kLine : kDot, false, true, a);
+            if (f > 0) dot(at, y + (f - first + 0.5f) * dy, 10, 10, kDot, a); else text(f ? L"\u00D7" : L"\u25CB", D2D1::RectF(at - 14, y - 30, at + 14, y - 6), 16, f ? kLine : kDot, false, true, a);
         }
     }
     void paint() {
@@ -109,14 +109,14 @@ private:
         if (!target_) { factory_->CreateHwndRenderTarget(D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT, D2D1::PixelFormat(), dpi, dpi), D2D1::HwndRenderTargetProperties(window_, D2D1::SizeU(c.right, c.bottom)), &target_); if (!target_) return; }
         target_->BeginDraw(); target_->Clear(Color::of(kBack));
         const bool any = !shown_.empty(); const float a = !any ? 0.4f : ringing_ ? 1.0f : 0.5f;
-        text(any ? name_.title : L"Play", D2D1::RectF(20, 14, kW - 20, 94), 60, kInk, true, true, a, true);
+        text(any ? name_.title : L"\u2013", D2D1::RectF(20, 18, kW - 20, 90), 48, kInk, true, true, a, true);
         text(any ? name_.words : L"", D2D1::RectF(20, 94, kW - 20, 118), 14, kSoft, false, true, a, true);
         diagram(75, 164, kW - 150, 210, a);
         std::wstring names; for (int n : shown_) names += (names.empty() ? L"" : L"   ") + chords::note(n);
-        text(any && !shape_.found && shown_.size() > 1 ? names + L"   (no shape)" : names, D2D1::RectF(20, 388, kW - 20, 414), 15, kInk, false, true, a, true);
+        text(any && !shape_.found && shown_.size() > 1 ? names + L"   (no fingering)" : names, D2D1::RectF(20, 388, kW - 20, 414), 15, kInk, false, true, a, true);
 
         const std::wstring trouble = capture_ ? capture_->trouble() : L""; const float level = std::max(0.0f, std::min(1.0f, (ears_.level() + 70) / 70)); // -70 to 0 dB
-        line(20, kH - 56, kW - 20, kH - 56, 2, 0x2A2A2A); if (level > 0.01f) line(20, kH - 56, 20 + (kW - 40) * level, kH - 56, 2, ears_.level() > -1 ? kBad : kDot);
+        line(20, kH - 56, kW - 20, kH - 56, 2, 0x383838); if (level > 0.01f) line(20, kH - 56, 20 + (kW - 40) * level, kH - 56, 2, ears_.level() > -1 ? kBad : kMeter);
         text(!trouble.empty() ? trouble : (capture_ ? capture_->name() : L"R\u00E9seau de microphones (a long name, to see that it fits in the window)"), D2D1::RectF(input().left, input().top, input().right - 16, input().bottom), 12, !trouble.empty() ? kBad : hover_ ? kInk : kSoft, false, true, 1, true);
         text(L"\u25BE", D2D1::RectF(input().right - 16, input().top, input().right, input().bottom), 12, hover_ ? kInk : kSoft);
         if (target_->EndDraw() == D2DERR_RECREATE_TARGET) target_.Reset();

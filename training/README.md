@@ -1,6 +1,8 @@
-# How Little guy is taught
+# Training (version 0.1)
 
-Everything needed to teach him again, or to teach him more: the recordings are downloaded, the chords are built, he learns, he is tested, and he goes back into the app.
+This trains the version 0.1 model. Version 0.2 uses a different network, and its training code isn't here yet. Model files made here work with the app from the [v0.1.0 tag](https://github.com/FairlyLittleAlchemist/little-guy/tree/v0.1.0), not with the current one.
+
+The scripts download the recordings, build the chords, train the model, test it and export it for the app.
 
 You need an NVIDIA graphics card with 8 GB, Python 3.10 or newer, git, and about 20 GB of free disk space. It was made and tested on Windows 11 with an RTX 4070 laptop. Linux should work but was not tried.
 
@@ -19,7 +21,7 @@ python exam.py data runs/mine.pt
 python export.py runs/mine.pt runs/mine.exam.json ../engine/little-guy.bin
 ```
 
-Then run `build.ps1` in the main folder, and the app has your version. The PyTorch line matters on Windows: without it you get a version that cannot use the graphics card.
+Then run `build.ps1` in the main folder of the v0.1.0 tag, and the app has your version. The PyTorch line matters on Windows: without it you get a version that cannot use the graphics card.
 
 | Step | Time on that laptop |
 |---|---|
@@ -81,7 +83,7 @@ What we measured, one run each:
 - From nothing with today's built chords has not been run to the end yet, so there is no score for it.
 - Another `--seed` can land a little higher or lower, so do not read much into small differences.
 
-`exam.py` with `little-guy.pt` gives the scores on the main page, and `export.py` then gives exactly the file that is in the app.
+`exam.py` with `little-guy.pt` gives the version 0.1 scores, and `export.py` then gives exactly the file that is in the app.
 
 ## Files
 

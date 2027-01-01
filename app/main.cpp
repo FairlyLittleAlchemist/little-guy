@@ -7,6 +7,7 @@
 #include <shellapi.h>
 #include "capture.h"
 #include "chords.h"
+#include "fingers.h"
 #include "ears.h"
 #pragma comment(lib, "d2d1")
 #pragma comment(lib, "dwrite")
@@ -66,13 +67,13 @@ private:
         const auto list = Capture::list(); HMENU m = CreatePopupMenu(); AppendMenuW(m, MF_STRING, 1, L"Default input");
         for (size_t i = 0; i < list.size(); ++i) AppendMenuW(m, MF_STRING, i + 2, list[i].name.c_str());
         POINT p; GetCursorPos(&p); const int k = TrackPopupMenu(m, TPM_RETURNCMD | TPM_BOTTOMALIGN, p.x, p.y, 0, window_, nullptr); DestroyMenu(m);
-        if (k && capture_) { capture_->choose(k == 1 ? L"" : list[k - 2].id); ears_.forget(); shown_.clear(); last_.clear(); ringing_ = false; }
+        if (k && capture_) { capture_->choose(k == 1 ? L"" : list[k - 2].id); ears_.forget(); shown_.clear(); last_.clear(); ringing_ = false; silent_ = true; hand_.forget(); }
     }
     void tick() {
         const auto n = faked_ ? fake_ : ears_.notes(); const ULONGLONG t = GetTickCount64();
         if (n != last_) { last_ = n; changed_ = t; }
-        if (n.empty()) ringing_ = false;
-        else { ringing_ = true; if (t - changed_ >= 50 || shown_.empty()) if (n != shown_) { shown_ = n; name_ = chords::name(n); shape_ = chords::shape(n); } heard_ = t; } // steady for a moment, so that a strum does not flicker
+        if (n.empty()) { ringing_ = false; silent_ = true; }
+        else { ringing_ = true; if (t - changed_ >= 50 || shown_.empty()) if (n != shown_) { shown_ = n; name_ = chords::name(n); shape_ = hand_.next(n, t / 1000.0, !silent_); silent_ = false; } heard_ = t; } // steady for a moment, so that a strum does not flicker
         if (!ringing_ && t - heard_ > 4000) shown_.clear();
         InvalidateRect(window_, nullptr, FALSE);
     }
@@ -94,9 +95,10 @@ private:
     void line(float x, float y, float u, float v, float w, unsigned c, float a = 1) { target_->DrawLine(D2D1::Point2F(x, y), D2D1::Point2F(u, v), ink(c, a).Get(), w); }
 
     void diagram(float x, float y, float w, float h, float a) { // the chord box: low E on the left, the nut on top
-        const float dx = w / 5, dy = h / 5; int lo = 99, hi = 0; for (int f : shape_.fret) if (f > 0) { lo = std::min(lo, f); hi = std::max(hi, f); }
-        const int first = hi <= 5 ? 1 : lo;
-        for (int i = 0; i < 6; ++i) { line(x + i * dx, y, x + i * dx, y + h, 1, kLine, a); line(x, y + i * dy, x + w, y + i * dy, 1, kLine, a); }
+        int lo = 99, hi = 0; for (int f : shape_.fret) if (f > 0) { lo = std::min(lo, f); hi = std::max(hi, f); }
+        const int first = hi <= 5 ? 1 : lo, rows = std::max(5, hi - first + 1); const float dx = w / 5, dy = h / rows;
+        for (int i = 0; i < 6; ++i) line(x + i * dx, y, x + i * dx, y + h, 1, kLine, a);
+        for (int i = 0; i <= rows; ++i) line(x, y + i * dy, x + w, y + i * dy, 1, kLine, a);
         if (first == 1) line(x - 1, y, x + w + 1, y, 4, kInk, a); else text(std::to_wstring(first), D2D1::RectF(x - 44, y, x - 16, y + dy), 16, kSoft, false, true, a);
         if (!shape_.found) return;
         for (int k = 0; k < 6; ++k) {
@@ -124,7 +126,7 @@ private:
 
     HWND window_ = nullptr; ComPtr<ID2D1Factory> factory_; ComPtr<IDWriteFactory> write_; ComPtr<ID2D1HwndRenderTarget> target_;
     Ears ears_; std::unique_ptr<Capture> capture_; std::vector<int> last_, shown_, fake_; bool faked_ = false, ringing_ = false; int hover_ = 0; ULONGLONG changed_ = 0, heard_ = 0;
-    chords::Name name_; chords::Shape shape_{};
+    chords::Name name_; fingers::Hand hand_; fingers::Shape shape_; bool silent_ = true;
 };
 }
 

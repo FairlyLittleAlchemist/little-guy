@@ -18,7 +18,7 @@ You need 64-bit Windows 10 or 11 and a guitar going into an audio interface. The
 ## Known issues
 
 - It misses quiet notes, and sometimes notes that are doubled in big chords.
-- It only knows which notes are sounding, not where you play them. The diagram shows one easy way to play those notes in standard tuning, so it can differ from your hand position.
+- It only knows which notes are sounding, not where you play them. The diagram shows the most likely place in standard tuning, so it can differ from your hand position. It's less reliable high on the neck.
 
 ## Accuracy
 
@@ -48,4 +48,4 @@ Install Visual Studio 2022 or newer with C++ and run `.\build.ps1`. The exe ends
 
 ## Credits
 
-Built on JIT-MPE, and trained on GuitarSet and Guitar-TECHS. Details are in [THIRD_PARTY.md](THIRD_PARTY.md). MIT license.
+Built on JIT-MPE, and trained on GuitarSet and Guitar-TECHS. The diagram uses chord shapes from chords-db and note counts from GuitarSet and DadaGP. Details are in [THIRD_PARTY.md](THIRD_PARTY.md). MIT license.
